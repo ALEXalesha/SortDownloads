@@ -1469,7 +1469,7 @@ UTF-8 с BOM», «в UTF-16» или «в ANSI» (файл объявлялся 
   pyinstaller Сортировщик.spec
   ```
 - **Установщик Windows:** `installer.iss` (Inno Setup).
-- **Всё сразу:** `pwsh -File toolsuild.ps1` - exe, установщик
+- **Всё сразу:** `pwsh -File tools\build.ps1` - exe, установщик
   `release\SortProgramm-<версия>-setup.exe` и portable-архив из пяти файлов
   (exe, `rules.json`, `icon.ico`, `tools\portable\create_shortcut.*`); архив
   проверяется на лишнее. Версия берётся из `installer.iss` (`AppVersion`).
