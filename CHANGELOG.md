@@ -3,6 +3,19 @@
 What changed for the user in each release. The full text of each release, in English and
 Russian, is on the [releases page](https://github.com/ALEXalesha/SortDownloads/releases).
 
+## 4.2.1 - not released yet - Only «🔍 Найти» searches
+
+In 4.2.0 two buttons searched the Downloads folder for what to move when they should not have: «🧹 Очистить» (Clear) was wired to building the plan, as it had been since the first version, and «🕘 История» (History) rebuilt the plan every time its window closed, even when nothing had been undone.
+
+- New button **🔍 Найти** (Find) builds the plan. It is the only control that starts a search.
+- **🧹 Очистить** now clears the shown plan: the table empties, files are not touched, nothing is searched.
+- **🕘 История** opens the history and nothing else. The shown plan is rebuilt only after an undo actually put files back, and only if a plan is on screen.
+- «Обзор…», the path fields (Enter or leaving the field), «Переразложить старое», «3D-модели → отдельная папка» and saved rules refresh a plan only when one is shown and what it was built from has changed. With no plan on screen they search nothing.
+- The old Tkinter window (`--tk`) got the same «🔍 Найти» and «🧹 Очистить».
+- `tests/test_buttons.py`: a law for every button, checkbox and menu item of the window, the history and rules dialogs and the Tkinter buttons - what it does and that it does not search (a counting fake scanner). `tools/mutate_buttons.py`: 17 mutants, all caught.
+
+722 tests green.
+
 ## 4.2.0 - 2026-09-25 - The window opens where it was closed, at the same size
 
 Both windows write their place to `window.json` next to `config.json`: the PyQt window under `qt`, the old Tkinter one (`--tk`) under `tk`, and neither wipes the other's key. If that monitor is gone or the title bar would land off every screen, the window opens at its default size instead; a broken file does the same. Tkinter has no `restoreGeometry`, so its rule is a port of the `window-state.js` used by the calculators and Paint Pro, and a test checks the Python answers against `window-state.js` itself on a thousand random inputs.

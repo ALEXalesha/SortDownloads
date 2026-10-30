@@ -73,7 +73,7 @@ def main() -> None:
         base = ui_qt.Config.load(tmp / "config.json").base
         edits = ur.add_category(ur.empty(), base, "Рецепты")
         edits = ur.add_word(edits, base, "Рецепты", "рецепт")
-        edits = ur.set_file(edits, base, "без названия.bin", "Программы")
+        edits = ur.set_file(edits, base, "без названия.bin", "Apps")
         ur.write(ur.path_for(tmp / "config.json"), edits)
 
         win = ui_qt.GlassWindow(tmp / "config.json")
@@ -82,7 +82,7 @@ def main() -> None:
         shoot(win, "window.png", app)
 
         dialog = ui_rules.RulesDialog(win.config, [m.src.name for m in win.moves], win)
-        dialog.select("Учёба")
+        dialog.select("Study")
         dialog.word_edit.setText("конспект")
         shoot(dialog, "rules.png", app)
         print(f"подсказка в кадре: {dialog.hint.text()}")

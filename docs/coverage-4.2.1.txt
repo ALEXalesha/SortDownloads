@@ -1,0 +1,19 @@
+Name                        Stmts   Miss Branch BrPart  Cover
+-------------------------------------------------------------
+sorter\__init__.py              0      0      0      0   100%
+sorter\classifier.py           90      0     46      0   100%
+sorter\config.py              321      6    140      5    98%
+sorter\history.py              66      2     14      0    98%
+sorter\mover.py               189     12     72      3    94%
+sorter\planner.py             112      4     38      2    96%
+sorter\scanner.py              84      5     38      1    95%
+sorter\tk_window_state.py     144     21     44     12    79%
+sorter\ui.py                  171     32     32      6    78%
+sorter\ui_qt.py               417     43     66      5    88%
+sorter\ui_rules.py            172      2     38      6    96%
+sorter\user_rules.py          380      7    172      9    97%
+sorter\util.py                 61      0     18      0   100%
+sorter\win_glass.py            24      2      0      0    92%
+sorter\window_geometry.py      32      4     12      4    82%
+-------------------------------------------------------------
+TOTAL                        2263    140    730     53    93%

@@ -40,5 +40,9 @@ jobs:
       - name: Зависимости
         run: pip install -r requirements-dev.txt
 
-      - name: Тесты и свойства
-        run: python -m pytest -q
+      # Покрытие по ветвям с порогом (.coveragerc): ядро и код без окон держат
+      # >= 90 % (4.2.1: всё 93 %), упасть ниже порога - красная проверка.
+      - name: Тесты и свойства, покрытие по ветвям
+        run: |
+          python -m coverage run -m pytest -q
+          python -m coverage report

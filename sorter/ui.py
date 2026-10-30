@@ -12,7 +12,7 @@ from . import tk_window_state
 from .config import Config
 from .planner import build_plan, external_3d_warning, Move
 from .mover import apply
-from .util import (PLAN_EMPTY, PLAN_NOT_BUILT, PLAN_NO_FOLDER, nothing_to_apply,
+from .util import (FIND_HINT, PLAN_EMPTY, PLAN_NOT_BUILT, PLAN_NO_FOLDER, nothing_to_apply,
                    rel_to as _rel_to, report, report_title, settings_message)
 
 
@@ -109,7 +109,10 @@ class SorterApp:
         ttk.Label(top, textvariable=self.path_var, foreground="#555").pack(side="left", padx=6)
 
         ttk.Button(top, text="📂 Открыть", command=self.open_downloads).pack(side="right")
-        ttk.Button(top, text="🧹 Очистить", command=self.preview).pack(side="right", padx=6)
+        # Поиск запускает только «Найти»; «Очистить» убирает показанный план
+        # (4.2.1, как в окне PyQt; tests/test_buttons.py сверяет command=).
+        ttk.Button(top, text="🧹 Очистить", command=self.clear_plan).pack(side="right", padx=6)
+        ttk.Button(top, text="🔍 Найти", command=self.preview).pack(side="right")
 
     def _build_table(self, root):
         frame = ttk.Frame(root, padding=(12, 0))
@@ -140,19 +143,19 @@ class SorterApp:
         self.to_3d = tk.BooleanVar(value=bool(self.config.external_3d.get("enabled", False)))
         ttk.Checkbutton(
             bottom, text="3D-модели → All_3d",
-            variable=self.to_3d, command=self.preview,
+            variable=self.to_3d, command=self.refresh_plan,
         ).pack(side="left", padx=12)
 
         self.resort = tk.BooleanVar(value=False)
         ttk.Checkbutton(
             bottom, text="Переразложить старое",
-            variable=self.resort, command=self.preview,
+            variable=self.resort, command=self.refresh_plan,
         ).pack(side="left")
 
         self.apply_btn = ttk.Button(bottom, text="Применить", command=self.do_apply)
         self.apply_btn.pack(side="right")
 
-        self.status = tk.StringVar(value="Нажми «Очистить», чтобы построить план.")
+        self.status = tk.StringVar(value="Нажми «🔍 Найти», чтобы построить план.")
         status_label = ttk.Label(root, textvariable=self.status,
                                  padding=(12, 0, 12, 10), foreground="#333")
         status_label.pack(fill="x")
@@ -212,6 +215,20 @@ class SorterApp:
                 os.system(f'xdg-open "{path}"')
         except OSError as exc:
             messagebox.showerror("Ошибка", str(exc))
+
+    def refresh_plan(self):
+        """Галочка пересобирает только показанный план; нет плана - не ищет."""
+        if self.plan_state != PLAN_NOT_BUILT:
+            self.preview()
+
+    def clear_plan(self):
+        """«🧹 Очистить»: убирает показанный план. Файлы и диск не трогает."""
+        self.tree.delete(*self.tree.get_children())
+        self.moves = []
+        self.plan_state = PLAN_NOT_BUILT
+        self.unread_tail = ""
+        self.unread_tip.set("")
+        self.status.set(f"План очищен. {FIND_HINT}")
 
     def preview(self):
         # Опечатка в пути выглядела ровно как прибранная папка: «План готов:

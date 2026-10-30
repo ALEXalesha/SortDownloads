@@ -22,6 +22,7 @@ from .util import (PLAN_EMPTY, PLAN_NOT_BUILT, PLAN_NO_FOLDER, listing,
                    settings_message)
 from . import history
 from . import user_rules
+from .util import FIND_HINT
 from .ui_rules import RulesDialog
 
 
@@ -97,6 +98,8 @@ class HistoryDialog(QDialog):
         self.config = config
         self.downloads_path = config.downloads_path
         self.ops: list[history.Operation] = []
+        # Была ли отмена: только тогда показанный в окне план устарел (4.2.1).
+        self.undone = False
 
         self.setWindowTitle("История перемещений")
         self.resize(640, 580)
@@ -206,6 +209,7 @@ class HistoryDialog(QDialog):
         except OSError as exc:
             QMessageBox.critical(self, "Ошибка отмены", str(exc))
             return
+        self.undone = True
         if notes:
             # Молчать нельзя: снаружи откат выглядит успешным, а часть данных
             # лежит под другими именами — как раз то, что легко не заметить.
@@ -298,23 +302,33 @@ class GlassWindow(QWidget):
         row.addWidget(QLabel("Папка:"))
         self.path_edit = QLineEdit(self.config.downloads_path)
         self.path_edit.setPlaceholderText("Путь к папке загрузок для сортировки")
-        # Набранный руками путь пересобирает план так же, как «Обзор…». Без
-        # этого окно спокойно показывало папку B и таблицу с планом для папки A
-        # (см. `do_apply`).
-        self.path_edit.editingFinished.connect(self.preview)
+        # Набранный руками путь пересобирает показанный план так же, как
+        # «Обзор…». Без этого окно спокойно показывало папку B и таблицу с планом
+        # для папки A (см. `do_apply`). Плана нет - и искать нечего (4.2.1).
+        self.path_edit.editingFinished.connect(self.refresh_plan)
         row.addWidget(self.path_edit, stretch=1)
         browse = QPushButton("Обзор…")
         browse.clicked.connect(self.browse_folder)
         open_btn = QPushButton("📂")
         open_btn.clicked.connect(self.open_downloads)
+        # Поиск того, что переносить, запускает только «Найти» (4.2.1). До 4.2.0
+        # его запускала «🧹 Очистить» - имя обещало очистку, а кнопка искала, -
+        # и «🕘 История» после закрытия окна истории (tests/test_buttons.py).
+        find_btn = QPushButton("🔍 Найти")
+        find_btn.setToolTip("Найти, что и куда разложить: строит план,\n"
+                            "файлы не трогает. Переносит «Применить».")
+        find_btn.clicked.connect(lambda _=False: self.preview())
         clean_btn = QPushButton("🧹 Очистить")
-        clean_btn.clicked.connect(self.preview)
+        clean_btn.setToolTip("Убрать показанный план. Файлы не трогаются,\n"
+                             "поиск не запускается.")
+        clean_btn.clicked.connect(self.clear_plan)
         history_btn = QPushButton("🕘 История")
         history_btn.clicked.connect(self.show_history)
         rules_btn = QPushButton("⚙ Правила")
         rules_btn.clicked.connect(self.show_rules)
         row.addWidget(browse)
         row.addWidget(open_btn)
+        row.addWidget(find_btn)
         row.addWidget(clean_btn)
         row.addWidget(history_btn)
         row.addWidget(rules_btn)
@@ -328,7 +342,7 @@ class GlassWindow(QWidget):
         row.addWidget(self.to_3d)
         self.path_3d_edit = QLineEdit(self.config.external_3d.get("path", ""))
         self.path_3d_edit.setPlaceholderText("Путь к папке для 3D-моделей (3mf/obj/stl/gcode)")
-        self.path_3d_edit.editingFinished.connect(self.preview)
+        self.path_3d_edit.editingFinished.connect(self.refresh_plan)
         # Поле остаётся живым и со снятой галочкой. Галочка решает только одно —
         # уезжают ли модели из загрузок; разбор самого корня All_3d по подпапкам
         # расширений идёт всегда, пока путь задан. Отключённое поле обещало
@@ -370,10 +384,10 @@ class GlassWindow(QWidget):
             "Чужие папки (распакованные архивы, миры игр,\n"
             "репозитории) не трогаются в любом случае."
         )
-        self.resort.stateChanged.connect(lambda _: self.preview())
+        self.resort.stateChanged.connect(lambda _: self.refresh_plan())
         row.addWidget(self.resort)
         row.addStretch(1)
-        self.status = QLabel("Нажми «Очистить», чтобы построить план.", objectName="status")
+        self.status = QLabel(FIND_HINT, objectName="status")
         row.addWidget(self.status)
         apply_btn = QPushButton("Применить", objectName="accent")
         apply_btn.clicked.connect(self.do_apply)
@@ -410,21 +424,21 @@ class GlassWindow(QWidget):
     def _on_3d_toggle(self, *_):
         # Поле пути не гасим: оно управляет разбором самой All_3d, который идёт
         # независимо от галочки (см. `_row_3d`).
-        self.preview()
+        self.refresh_plan()
 
     def browse_folder(self):
         d = QFileDialog.getExistingDirectory(
             self, "Папка для сортировки", self.path_edit.text() or "")
         if d:
             self.path_edit.setText(d)
-            self.preview()
+            self.refresh_plan()
 
     def browse_3d_folder(self):
         d = QFileDialog.getExistingDirectory(
             self, "Папка для 3D-моделей", self.path_3d_edit.text() or "")
         if d:
             self.path_3d_edit.setText(d)
-            self.preview()
+            self.refresh_plan()
 
     def _sync_config(self):
         """Переносит значения полей в конфиг."""
@@ -479,8 +493,11 @@ class GlassWindow(QWidget):
             return
         dlg = HistoryDialog(self.config, self)
         dlg.exec()
-        # После возможной отмены файлы вернулись — пересобираем план.
-        self.preview()
+        # Файлы вернулись только после отмены - тогда показанный план устарел.
+        # Без отмены и без плана «История» ничего не ищет: до 4.2.1 она строила
+        # план после каждого закрытия окна истории.
+        if dlg.undone:
+            self.refresh_plan(force=True)
 
     def show_rules(self):
         dlg = RulesDialog(self.config, [mv.src.name for mv in self.moves], self)
@@ -541,7 +558,8 @@ class GlassWindow(QWidget):
             QMessageBox.critical(self, "Правила не сохранены", str(exc))
             return False
         self.config = Config.load(self.config_path)
-        self.preview()
+        # Правила другие - показанный план устарел; не показан - искать нечего.
+        self.refresh_plan(force=True)
         return True
 
     def _plan_key(self) -> tuple:
@@ -553,13 +571,39 @@ class GlassWindow(QWidget):
         return (self.path_edit.text().strip(), self.path_3d_edit.text().strip(),
                 self.to_3d.isChecked(), self.resort.isChecked())
 
+    def plan_shown(self) -> bool:
+        """Показан ли план (или его попытка): «Найти» нажимали, «Очистить» - нет."""
+        return self._planned_for is not None
+
+    def refresh_plan(self, force: bool = False) -> None:
+        """Пересобирает ПОКАЗАННЫЙ план, если изменилось то, из чего он построен.
+
+        Сам поиск не начинает: плана нет - нечего и обновлять, его строит только
+        «🔍 Найти». Поля, галочки, «Обзор…», правила и отмена в «Истории» зовут
+        это, а не `preview`. force - входы те же, а правила или файлы другие.
+        """
+        if not self.plan_shown():
+            return
+        if force or self._planned_for != self._plan_key():
+            self.preview()
+
+    def clear_plan(self) -> None:
+        """«🧹 Очистить»: убирает показанный план. Файлы и диск не трогает."""
+        self.table.setRowCount(0)
+        self.moves = []
+        self.plan_state = PLAN_NOT_BUILT
+        self._planned_for = None
+        self.unread_tail = ""
+        self.status.setToolTip("")
+        self.status.setText(f"План очищен. {FIND_HINT}")
+
     def preview(self, deep: bool = False):
         """Строит план. Глубину задаёт галочка «Переразложить старое».
 
         Папка All_3d разбирается в любом случае, пока задан её путь.
 
-        Аргумент оставлен, потому что `clicked` у кнопки приносит с собой `bool`:
-        слот принимает его и складывает с галочкой, а не подменяет ею глубину.
+        Ищет файлы на диске: зовут его «🔍 Найти», «Применить» (план устарел или
+        после переноса) и `refresh_plan`, когда план уже показан.
         """
         deep = deep or self.resort.isChecked()
         self._sync_config()
@@ -634,7 +678,7 @@ class GlassWindow(QWidget):
         """Выполняет показанный план.
 
         План, переставший соответствовать полям, пересобирается перед
-        подтверждением. Строит его «🧹 Очистить», а поля правятся руками и
+        подтверждением. Строит его «🔍 Найти», а поля правятся руками и
         никого об этом не спрашивают: `preview` зовут «Обзор…» и обе галочки, а
         набранный текст не звал ничего. Между двумя нажатиями окно поэтому
         спокойно показывало папку B, таблицу с планом для папки A и кнопку,

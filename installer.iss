@@ -1,6 +1,6 @@
 [Setup]
 AppName=Сортировщик загрузок
-AppVersion=4.2.0
+AppVersion=4.2.1
 AppPublisher=Alexey
 DefaultDirName={autopf}\Сортировщик загрузок
 DefaultGroupName=Сортировщик загрузок
@@ -9,7 +9,7 @@ UninstallDisplayIcon={app}\Сортировщик.exe
 OutputDir=release
 ; Латиницей: GitHub выкидывает кириллицу из имён файлов выпуска (у 4.1.0 остались
 ; «-Setup.exe» и «-portable.zip»).
-OutputBaseFilename=SortProgramm-4.2.0-setup
+OutputBaseFilename=SortProgramm-4.2.1-setup
 SetupIconFile=icon.ico
 PrivilegesRequired=lowest
 Compression=lzma2

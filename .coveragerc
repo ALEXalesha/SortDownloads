@@ -1,0 +1,10 @@
+# Покрытие по ветвям (4.2.1). CI: coverage run -m pytest; coverage report.
+[run]
+branch = True
+source = sorter
+
+[report]
+# Всё вместе 93 % на 4.2.1; ядро (classifier, config, planner, mover, scanner,
+# history, user_rules, util) 94-100 %, окна (ui.py, ui_qt.py) 78-88 %.
+fail_under = 90
+show_missing = False
