@@ -8,13 +8,14 @@ Russian, is on the [releases page](https://github.com/ALEXalesha/SortDownloads/r
 In 4.2.0 two buttons searched the Downloads folder for what to move when they should not have: «🧹 Очистить» (Clear) was wired to building the plan, as it had been since the first version, and «🕘 История» (History) rebuilt the plan every time its window closed, even when nothing had been undone.
 
 - New button **🔍 Найти** (Find) builds the plan. It is the only control that starts a search.
-- **🧹 Очистить** now clears the shown plan: the table empties, files are not touched, nothing is searched.
+- **🧹 Очистить** is gone. It was the plan button under the wrong name; «🔍 Найти» replaces it, and the next Find replaces the shown plan.
 - **🕘 История** opens the history and nothing else. The shown plan is rebuilt only after an undo actually put files back, and only if a plan is on screen.
 - «Обзор…», the path fields (Enter or leaving the field), «Переразложить старое», «3D-модели → отдельная папка» and saved rules refresh a plan only when one is shown and what it was built from has changed. With no plan on screen they search nothing.
-- The old Tkinter window (`--tk`) got the same «🔍 Найти» and «🧹 Очистить».
-- `tests/test_buttons.py`: a law for every button, checkbox and menu item of the window, the history and rules dialogs and the Tkinter buttons - what it does and that it does not search (a counting fake scanner). `tools/mutate_buttons.py`: 17 mutants, all caught.
+- The old Tkinter window (`--tk`) got the same «🔍 Найти» and lost «🧹 Очистить» too.
+- `tests/test_buttons.py`: a law for every button, checkbox and menu item of the window, the history and rules dialogs and the Tkinter buttons - what it does and that it does not search (a counting fake scanner). Laws check that no window has a Clear button. `tools/mutate_buttons.py`: 17 mutants, all caught.
+- The Tkinter window's place and size (`tk_window_state.py`) got laws on a fake window - fixed-size and maximized windows, writing without a key, a failed write, no monitor list: coverage 79 % -> 99 %, `tools/mutate_window_state.py` 12 mutants, all caught.
 
-722 tests green.
+736 tests green.
 
 ## 4.2.0 - 2026-09-25 - The window opens where it was closed, at the same size
 

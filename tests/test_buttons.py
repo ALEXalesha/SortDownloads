@@ -5,8 +5,10 @@
 «Очистить» была подключена к построению плана (так она называлась с первой версии:
 «очистить загрузки» = показать, что куда поедет), а «История» после закрытия окна
 истории всегда строила план заново, даже если ничего не отменяли. С 4.2.1 поиск
-запускает только «🔍 Найти»; «Очистить» убирает показанный план; всё остальное
-пересобирает план, только если он уже показан и его входы изменились.
+запускает только «🔍 Найти»; всё остальное пересобирает план, только если он уже
+показан и его входы изменились. Кнопки «Очистить» нет совсем: Алексей 30.10 -
+«кнопку очистить убрать, просто её надо было переименовать в найти». Первая сборка
+4.2.1 оставила её как «убрать план» - законы ниже стерегут, что её нет ни в одном окне.
 
 Сканер подменяется счётчиком (`ui_qt.build_plan`): от него нужно число вызовов.
 Окна сообщений, выбор папки, окна «История» и «Правила» тоже подменены: тесты
@@ -39,7 +41,6 @@ RULES = {
 # Каждая кнопка главного окна и что она обязана делать. Новая кнопка без строки
 # здесь роняет `test_every_button_has_a_law` - так закон не пропустит её молча.
 FIND = "🔍 Найти"
-CLEAR = "🧹 Очистить"
 HISTORY = "🕘 История"
 RULES_BTN = "⚙ Правила"
 OPEN = "📂"
@@ -47,7 +48,7 @@ BROWSE = "Обзор…"
 APPLY = "Применить"
 MINI = "—"
 CLOSE = "✕"
-BUTTONS = {FIND, CLEAR, HISTORY, RULES_BTN, OPEN, BROWSE, APPLY, MINI, CLOSE}
+BUTTONS = {FIND, HISTORY, RULES_BTN, OPEN, BROWSE, APPLY, MINI, CLOSE}
 CHECKBOXES = {"Перемещать файлы", "Переразложить старое",
               "3D-модели → отдельная папка"}
 
@@ -158,7 +159,7 @@ def test_every_checkbox_has_a_law(env):
 # --- главный закон: только «Найти» ищет; всё прочее в свежем окне - нет ---
 
 @pytest.mark.parametrize("text,index", [
-    (CLEAR, 0), (HISTORY, 0), (RULES_BTN, 0), (OPEN, 0), (BROWSE, 0),
+    (HISTORY, 0), (RULES_BTN, 0), (OPEN, 0), (BROWSE, 0),
     (BROWSE, 1), (APPLY, 0), (MINI, 0), (CLOSE, 0)])
 def test_no_button_but_find_scans_a_fresh_window(env, text, index):
     win, seen, downloads, _ = env
@@ -193,25 +194,25 @@ def test_find_builds_the_plan_once(env):
     assert files_in(downloads) == {"клип.mp4", "отчёт.pdf"}, "поиск двигал файлы"
 
 
-def test_clear_drops_the_shown_plan_without_scanning(env):
-    """«Очистить» очищает показанный план: таблица пуста, «Применить» его не
-    применит. Файлы на диске не трогаются, поиск не запускается."""
-    win, seen, downloads, _ = env
+def test_there_is_no_clear_button(env):
+    """Алексей 30.10: «Очистить» убрать. Ни кнопки с таким словом, ни метода,
+    к которому её можно снова подключить."""
+    win, *_ = env
+    texts = [b.text() for b in win.findChildren(QPushButton)]
+    assert not [t for t in texts if "чист" in t.lower()], texts
+    assert not hasattr(win, "clear_plan")
+
+
+def test_find_again_replaces_the_shown_plan(env):
+    """План сменяет следующее «Найти» - для этого «Очистить» и не нужна."""
+    win, seen, downloads, other = env
     press(win, FIND)
-    seen["scans"] = 0
-    press(win, CLEAR)
-    assert seen["scans"] == 0, "«Очистить» запустила поиск"
-    assert win.table.rowCount() == 0
-    assert win.moves == []
-    assert win.plan_state == util.PLAN_NOT_BUILT
-    assert "Найти" in win.status.text()
-    assert files_in(downloads) == {"клип.mp4", "отчёт.pdf"}
-    # Очищенный план не применяется и не строится заново «Применить»-ом.
-    win.move_enabled.setChecked(True)
-    press(win, APPLY)
-    assert seen["scans"] == 0
-    assert seen["msgs"][-1][1] == "Нет плана"
-    assert files_in(downloads) == {"клип.mp4", "отчёт.pdf"}
+    assert win.table.rowCount() == 2
+    (downloads / "отчёт.pdf").unlink()
+    press(win, FIND)
+    assert seen["scans"] == 2
+    assert win.table.rowCount() == 1
+    assert win.status.text().startswith("План готов: 1")
 
 
 def test_history_opens_the_history_and_does_not_scan(env):
@@ -241,17 +242,22 @@ def test_history_with_an_undo_refreshes_the_shown_plan(env):
 
 
 def test_history_with_an_undo_and_no_plan_does_not_scan(env):
+    """Перенос сделан в прошлом запуске; в свежем окне плана нет - отмена в
+    «Истории» возвращает файлы, но поиска не запускает."""
     win, seen, downloads, _ = env
     win.move_enabled.setChecked(True)
     press(win, FIND)
     press(win, APPLY)
-    press(win, CLEAR)
-    seen["scans"] = 0
-    seen["undo_in_history"] = True
-    press(win, HISTORY)
-    assert {"клип.mp4", "отчёт.pdf"} <= files_in(downloads)
-    assert seen["scans"] == 0
-    assert win.table.rowCount() == 0
+    fresh = ui_qt.GlassWindow(win.config_path)
+    try:
+        seen["scans"] = 0
+        seen["undo_in_history"] = True
+        press(fresh, HISTORY)
+        assert {"клип.mp4", "отчёт.pdf"} <= files_in(downloads)
+        assert seen["scans"] == 0
+        assert fresh.table.rowCount() == 0
+    finally:
+        fresh.deleteLater()
 
 
 def test_history_without_a_folder_says_so(env):
@@ -510,7 +516,7 @@ def _tk_commands() -> dict[str, str]:
 def test_tk_buttons_do_what_they_say():
     cmds = _tk_commands()
     assert cmds.get("🔍 Найти") == "preview"
-    assert cmds.get("🧹 Очистить") == "clear_plan"
+    assert not [t for t in cmds if "чист" in t.lower()], f"«Очистить» в Tk: {cmds}"
     assert cmds.get("📂 Открыть") == "open_downloads"
     assert cmds.get("Применить") == "do_apply"
     for box in ("3D-модели → All_3d", "Переразложить старое"):
@@ -576,22 +582,16 @@ def _tk_app(tmp_path, monkeypatch, seen):
     return app
 
 
-def test_tk_clear_and_options_do_not_scan_without_a_plan(tmp_path, monkeypatch):
+def test_tk_options_do_not_scan_without_a_plan(tmp_path, monkeypatch):
     seen = {"scans": 0}
     app = _tk_app(tmp_path, monkeypatch, seen)
-    app.clear_plan()
+    assert not hasattr(app, "clear_plan"), "в Tk снова есть «Очистить»"
     app.refresh_plan()
     assert seen["scans"] == 0
     app.preview()
     assert seen["scans"] == 1 and len(app.tree.rows) == 1
     app.refresh_plan()
     assert seen["scans"] == 2, "галочка не пересобрала показанный план"
-    app.clear_plan()
-    assert app.tree.rows == [] and app.moves == []
-    assert app.plan_state == util.PLAN_NOT_BUILT
-    assert "Найти" in app.status.get()
-    app.refresh_plan()
-    assert seen["scans"] == 2
 
 
 def test_tk_status_line_names_find(tmp_path):
@@ -600,7 +600,7 @@ def test_tk_status_line_names_find(tmp_path):
 
 
 def test_no_message_tells_to_press_clear_to_build_a_plan():
-    """Совет «нажми «Очистить»» теперь врёт: «Очистить» план убирает."""
+    """Совет «нажми «Очистить»» врёт: такой кнопки нет, план строит «Найти»."""
     for state in (util.PLAN_NOT_BUILT, util.PLAN_NO_FOLDER, util.PLAN_EMPTY):
         title, text = util.nothing_to_apply(state)
         assert "Очистить" not in text

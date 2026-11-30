@@ -1,4 +1,4 @@
-"""Окно Tkinter в стиле Mouzi: кнопка очистки, превью плана, применить."""
+"""Окно Tkinter в стиле Mouzi: кнопка «Найти», превью плана, применить."""
 from __future__ import annotations
 
 import os
@@ -109,10 +109,9 @@ class SorterApp:
         ttk.Label(top, textvariable=self.path_var, foreground="#555").pack(side="left", padx=6)
 
         ttk.Button(top, text="📂 Открыть", command=self.open_downloads).pack(side="right")
-        # Поиск запускает только «Найти»; «Очистить» убирает показанный план
-        # (4.2.1, как в окне PyQt; tests/test_buttons.py сверяет command=).
-        ttk.Button(top, text="🧹 Очистить", command=self.clear_plan).pack(side="right", padx=6)
-        ttk.Button(top, text="🔍 Найти", command=self.preview).pack(side="right")
+        # Поиск запускает только «Найти»; кнопки «Очистить» нет (4.2.1, как в
+        # окне PyQt; tests/test_buttons.py сверяет command=).
+        ttk.Button(top, text="🔍 Найти", command=self.preview).pack(side="right", padx=6)
 
     def _build_table(self, root):
         frame = ttk.Frame(root, padding=(12, 0))
@@ -220,15 +219,6 @@ class SorterApp:
         """Галочка пересобирает только показанный план; нет плана - не ищет."""
         if self.plan_state != PLAN_NOT_BUILT:
             self.preview()
-
-    def clear_plan(self):
-        """«🧹 Очистить»: убирает показанный план. Файлы и диск не трогает."""
-        self.tree.delete(*self.tree.get_children())
-        self.moves = []
-        self.plan_state = PLAN_NOT_BUILT
-        self.unread_tail = ""
-        self.unread_tip.set("")
-        self.status.set(f"План очищен. {FIND_HINT}")
 
     def preview(self):
         # Опечатка в пути выглядела ровно как прибранная папка: «План готов:

@@ -314,14 +314,12 @@ class GlassWindow(QWidget):
         # Поиск того, что переносить, запускает только «Найти» (4.2.1). До 4.2.0
         # его запускала «🧹 Очистить» - имя обещало очистку, а кнопка искала, -
         # и «🕘 История» после закрытия окна истории (tests/test_buttons.py).
+        # «Очистить» убрана совсем (Алексей 30.10: её надо было переименовать
+        # в «Найти»): показанный план и так сменяет следующее «Найти».
         find_btn = QPushButton("🔍 Найти")
         find_btn.setToolTip("Найти, что и куда разложить: строит план,\n"
                             "файлы не трогает. Переносит «Применить».")
         find_btn.clicked.connect(lambda _=False: self.preview())
-        clean_btn = QPushButton("🧹 Очистить")
-        clean_btn.setToolTip("Убрать показанный план. Файлы не трогаются,\n"
-                             "поиск не запускается.")
-        clean_btn.clicked.connect(self.clear_plan)
         history_btn = QPushButton("🕘 История")
         history_btn.clicked.connect(self.show_history)
         rules_btn = QPushButton("⚙ Правила")
@@ -329,7 +327,6 @@ class GlassWindow(QWidget):
         row.addWidget(browse)
         row.addWidget(open_btn)
         row.addWidget(find_btn)
-        row.addWidget(clean_btn)
         row.addWidget(history_btn)
         row.addWidget(rules_btn)
         return row
@@ -572,7 +569,7 @@ class GlassWindow(QWidget):
                 self.to_3d.isChecked(), self.resort.isChecked())
 
     def plan_shown(self) -> bool:
-        """Показан ли план (или его попытка): «Найти» нажимали, «Очистить» - нет."""
+        """Показан ли план (или его попытка): «🔍 Найти» уже нажимали."""
         return self._planned_for is not None
 
     def refresh_plan(self, force: bool = False) -> None:
@@ -586,16 +583,6 @@ class GlassWindow(QWidget):
             return
         if force or self._planned_for != self._plan_key():
             self.preview()
-
-    def clear_plan(self) -> None:
-        """«🧹 Очистить»: убирает показанный план. Файлы и диск не трогает."""
-        self.table.setRowCount(0)
-        self.moves = []
-        self.plan_state = PLAN_NOT_BUILT
-        self._planned_for = None
-        self.unread_tail = ""
-        self.status.setToolTip("")
-        self.status.setText(f"План очищен. {FIND_HINT}")
 
     def preview(self, deep: bool = False):
         """Строит план. Глубину задаёт галочка «Переразложить старое».

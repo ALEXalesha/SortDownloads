@@ -28,7 +28,7 @@ Files go to `Category / Type / file`, for example `Study / Documents / зада�
 3. keywords, matched as a substring in the name and, with word boundaries, inside `.txt/.md/.csv` files;
 4. the fallback category (`Others`).
 
-«🔍 Найти» (Find) builds the plan and is the only button that searches the folder; «🧹 Очистить» (Clear) removes the shown plan. Nothing moves until you press Apply, and every run writes an undo log. The History button lists past runs and rolls back the one you pick; it does not search.
+«🔍 Найти» (Find) builds the plan and is the only button that searches the folder; pressing it again replaces the shown plan. The old «🧹 Очистить» (Clear) button is gone: it was the plan button under the wrong name. Nothing moves until you press Apply, and every run writes an undo log. The History button lists past runs and rolls back the one you pick; it does not search.
 
 **It only moves what is its own.** An unpacked archive, a Minecraft world, a git repository, a program's folder: without their neighbours those files are rubbish, so such folders are never moved or taken apart. The program walks only the Downloads root and the category folders it created itself.
 
@@ -51,7 +51,7 @@ pip install -r requirements-dev.txt
 python -m pytest
 ```
 
-722 tests, about 40 seconds, covering the scanner, classifier, patterns, planner, mover, config, history, CLI and both windows.
+736 tests, about a minute, covering the scanner, classifier, patterns, planner, mover, config, history, CLI and both windows.
 
 `tests/test_user_rules_props.py` runs **hypothesis properties** for the rules editor, 150 to 300 random examples each. It builds random program rules and random chains of user actions, successful and refused, with deliberately bad names, and checks the whole contract after every action: no reference to a missing category, every category is a folder of its own, `managed_folders` never shrinks, no keyword lives in two categories, a refused action changes nothing, the file round-trips, edits survive an update of `rules.json`, and a rule for a file beats everything else.
 
