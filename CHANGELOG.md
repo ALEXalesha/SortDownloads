@@ -3,7 +3,7 @@
 What changed for the user in each release. The full text of each release, in English and
 Russian, is on the [releases page](https://github.com/ALEXalesha/SortDownloads/releases).
 
-## 4.2.1 - not released yet - Only «🔍 Найти» searches
+## 4.2.1 - 2026-11-30 - Only «🔍 Найти» searches
 
 In 4.2.0 two buttons searched the Downloads folder for what to move when they should not have: «🧹 Очистить» (Clear) was wired to building the plan, as it had been since the first version, and «🕘 История» (History) rebuilt the plan every time its window closed, even when nothing had been undone.
 
