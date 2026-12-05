@@ -24,7 +24,7 @@
 set -euo pipefail
 
 export PATH="$PATH:/c/Program Files/GitHub CLI"
-REPO=ALEXalesha/SortDownloads
+REPO=MechtaFork/SortDownloads
 # Личный адрес не записан здесь строкой: скрипт берёт его из настроек репозитория.
 # Строкой он однажды уехал на GitHub внутри такого же скрипта.
 PRIVATE_EMAIL="$(git config user.email)"
