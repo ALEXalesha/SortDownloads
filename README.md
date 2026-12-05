@@ -6,9 +6,9 @@
 
 **Sorts the Downloads folder into categories and file types without touching other programs' and games' folders. It shows the plan first, moves second, and every move can be undone.**
 
-[Download for Windows](https://github.com/ALEXalesha/SortDownloads/releases/latest) &nbsp;·&nbsp; [Русская версия этого файла](README.ru.md)
+[Download for Windows](https://github.com/MechtaFork/SortDownloads/releases/latest) &nbsp;·&nbsp; [Русская версия этого файла](README.ru.md)
 
-[![Status](https://img.shields.io/badge/status-stable-brightgreen)](#) [![Release](https://img.shields.io/github/v/release/ALEXalesha/SortDownloads)](https://github.com/ALEXalesha/SortDownloads/releases/latest) [![CI](https://github.com/ALEXalesha/SortDownloads/actions/workflows/ci.yml/badge.svg)](https://github.com/ALEXalesha/SortDownloads/actions/workflows/ci.yml) [![License](https://img.shields.io/badge/license-MIT-blue)](LICENSE) [![Python](https://img.shields.io/badge/Python-3776AB?logo=python&logoColor=white)](https://www.python.org/) [![PyQt6](https://img.shields.io/badge/PyQt6-41CD52?logo=qt&logoColor=white)](https://www.riverbankcomputing.com/software/pyqt/) [![Built with Claude Code](https://img.shields.io/badge/Built_with-Claude_Code-D97757?logo=claude&logoColor=white)](https://claude.com/claude-code)
+[![Status](https://img.shields.io/badge/status-stable-brightgreen)](#) [![Release](https://img.shields.io/github/v/release/MechtaFork/SortDownloads)](https://github.com/MechtaFork/SortDownloads/releases/latest) [![CI](https://github.com/MechtaFork/SortDownloads/actions/workflows/ci.yml/badge.svg)](https://github.com/MechtaFork/SortDownloads/actions/workflows/ci.yml) [![License](https://img.shields.io/badge/license-MIT-blue)](LICENSE) [![Python](https://img.shields.io/badge/Python-3776AB?logo=python&logoColor=white)](https://www.python.org/) [![PyQt6](https://img.shields.io/badge/PyQt6-41CD52?logo=qt&logoColor=white)](https://www.riverbankcomputing.com/software/pyqt/) [![Built with Claude Code](https://img.shields.io/badge/Built_with-Claude_Code-D97757?logo=claude&logoColor=white)](https://claude.com/claude-code)
 
 Code, tests and docs are written by Claude (Anthropic) in Claude Code. Ideas, testing and decisions - Alexey.
 
@@ -73,7 +73,7 @@ python main.py --path "D:/Downloads" --apply
 python main.py --cli --deep            # re-sort what was sorted before
 ```
 
-Ready Windows builds, an installer and a portable zip, are on the [releases page](https://github.com/ALEXalesha/SortDownloads/releases/latest). The installer ships no settings of its own: the first start uses your Downloads folder and writes `config.json` itself. The window opens where it was closed and at the same size (`window.json` next to `config.json`); if that monitor is gone, it opens on the one you have.
+Ready Windows builds, an installer and a portable zip, are on the [releases page](https://github.com/MechtaFork/SortDownloads/releases/latest). The installer ships no settings of its own: the first start uses your Downloads folder and writes `config.json` itself. The window opens where it was closed and at the same size (`window.json` next to `config.json`); if that monitor is gone, it opens on the one you have.
 
 ## Screenshots are generated
 

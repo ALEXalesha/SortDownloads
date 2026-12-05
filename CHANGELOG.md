@@ -1,7 +1,7 @@
 # Changelog
 
 What changed for the user in each release. The full text of each release, in English and
-Russian, is on the [releases page](https://github.com/ALEXalesha/SortDownloads/releases).
+Russian, is on the [releases page](https://github.com/MechtaFork/SortDownloads/releases).
 
 ## 4.2.1 - 2026-11-30 - Only «🔍 Найти» searches
 

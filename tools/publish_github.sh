@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Публикация на GitHub: https://github.com/ALEXalesha/SortDownloads
+# Публикация на GitHub: https://github.com/MechtaFork/SortDownloads
 #
 #   bash tools/publish_github.sh            # только код
 #   bash tools/publish_github.sh v4.1.0     # код и тег
@@ -28,7 +28,7 @@ REPO=ALEXalesha/SortDownloads
 # Личный адрес не записан здесь строкой: скрипт берёт его из настроек репозитория.
 # Строкой он однажды уехал на GitHub внутри такого же скрипта.
 PRIVATE_EMAIL="$(git config user.email)"
-PUBLIC_EMAIL=203467574+ALEXalesha@users.noreply.github.com
+PUBLIC_EMAIL=203467574+MechtaFork@users.noreply.github.com
 DROPPED="plan_preview.txt tests/fixtures/real_layout.json"
 TAG="${1:-}"
 
